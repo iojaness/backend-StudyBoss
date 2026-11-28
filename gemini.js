@@ -38,7 +38,7 @@ const variants = (level) => [
   { thinking: null, schema: true }, { thinking: null, schema: false },
 ];
 
-export function createGemini({ apiKey, model, thinking = 'low', baseUrl = 'https://generativelanguage.googleapis.com', timeoutMs = 90000, fetchImpl = fetch }) {
+export function createGemini({ apiKey, model, thinking = 'low', baseUrl = 'https://generativelanguage.googleapis.com', timeoutMs = 180000, fetchImpl = fetch }) {
   async function call(contents, v) {
     const generationConfig = { responseMimeType: 'application/json' };
     if (v.schema) generationConfig.responseSchema = SCHEMA;
@@ -69,7 +69,9 @@ export function createGemini({ apiKey, model, thinking = 'low', baseUrl = 'https
     let vi = 0, tries = 0, lastErr = null;
     while (tries < maxTries) {
       try {
+        const t0 = Date.now();
         const raw = await call(contents, vs[vi]);
+        console.log(`[gemini] ok en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
         const json = JSON.parse(raw);
         if (typeof json.mensaje !== 'string') throw new Error("falta 'mensaje'");
         return { mensaje: json.mensaje, aventura: json.aventura ? validateAndTrim(json.aventura) : null };

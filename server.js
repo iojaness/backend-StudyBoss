@@ -10,7 +10,7 @@ import { buildSpec } from './openapi.js';
 const {
   GEMINI_API_KEY, GEMINI_MODEL = 'gemini-3.8-flash', THINKING_LEVEL = 'low', APP_TOKEN = '',
   PORT = '3000', RATE_LIMIT = '20', RATE_WINDOW_MS = '600000', GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com',
-  JOB_TTL_MS = '1800000', JOB_PENDING_TTL_MS = '600000', MAX_RUNNING_JOBS = '4', POLL_LIMIT = '240',
+  GEMINI_TIMEOUT_MS = '180000', JOB_TTL_MS = '1800000', JOB_PENDING_TTL_MS = '900000', MAX_RUNNING_JOBS = '4', POLL_LIMIT = '240',
 } = process.env;
 
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -149,6 +149,6 @@ export function createApp({
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
   if (!GEMINI_API_KEY) { console.error('Falta GEMINI_API_KEY (ver .env.example)'); process.exit(1); }
   if (!APP_TOKEN) console.warn('AVISO: APP_TOKEN vacío: cualquiera con la URL podría usar tu clave. Defínelo antes de publicar.');
-  const gemini = createGemini({ apiKey: GEMINI_API_KEY, model: GEMINI_MODEL, thinking: THINKING_LEVEL, baseUrl: GEMINI_BASE_URL });
+  const gemini = createGemini({ apiKey: GEMINI_API_KEY, model: GEMINI_MODEL, thinking: THINKING_LEVEL, baseUrl: GEMINI_BASE_URL, timeoutMs: Number(GEMINI_TIMEOUT_MS) });
   createApp({ gemini }).listen(Number(PORT), '0.0.0.0', () => console.log(`StudyBoss backend en :${PORT} · modelo ${GEMINI_MODEL} · razonamiento ${THINKING_LEVEL}`));
 }
